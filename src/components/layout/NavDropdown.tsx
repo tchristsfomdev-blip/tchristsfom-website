@@ -110,7 +110,7 @@ export function NavDropdown({ label, href, allLabel, items }: NavDropdownProps) 
     >
       <button
         type="button"
-        className="nav-link nav-dropdown__button text-sm"
+        className="nav-link nav-dropdown__button"
         aria-expanded={open}
         aria-controls={menuId}
         aria-current={current ? "page" : undefined}

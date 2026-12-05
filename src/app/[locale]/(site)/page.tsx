@@ -22,6 +22,7 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "ui" });
+  const verify = await getTranslations({ locale, namespace: "verify" });
   const { site, courses, services } = getLocalizedContent(locale);
   const { home } = site;
 
@@ -57,6 +58,7 @@ export default async function HomePage({
             <Parallax className="hero__frame" y={28}>
               <Image
                 {...siteImages.hero}
+                alt={siteImages.hero.alt}
                 priority
                 data-parallax-target
                 className="hero__photo"
@@ -69,6 +71,44 @@ export default async function HomePage({
             </div>
           </div>
         </HeroMotion>
+      </Section>
+
+      <Section className="home-verify-section" labelledBy="home-verify-heading">
+        <Reveal>
+          <div className="home-verify" data-reveal>
+            <div className="home-verify__copy">
+              <p className="home-verify__eyebrow">
+                <Icon name="shield" className="size-4" />
+                <span>{verify("eyebrow")}</span>
+              </p>
+              <h2 id="home-verify-heading" className="home-verify__title">
+                {site.pages.verify.title}
+              </h2>
+              <p className="home-verify__desc">{site.pages.verify.description}</p>
+            </div>
+            <div className="home-verify__portal">
+              <div className="home-verify__portal-head">
+                <span className="icon-well icon-well--accent">
+                  <Icon name="shield" className="size-5" />
+                </span>
+                <div>
+                  <p className="home-verify__portal-title">{verify("portalTitle")}</p>
+                  <p className="home-verify__portal-meta">{verify("secureLink")}</p>
+                </div>
+              </div>
+              <ul className="home-verify__pills" aria-label={verify("eyebrow")}>
+                <li>{verify("instantCheck")}</li>
+                <li>{verify("privacyFirst")}</li>
+              </ul>
+              <Magnetic className="home-verify__magnetic">
+                <Link href="/verify" className="cta home-verify__cta" prefetch={true}>
+                  {verify("submit")}
+                  <Icon name="arrow-right" className="size-4" />
+                </Link>
+              </Magnetic>
+            </div>
+          </div>
+        </Reveal>
       </Section>
 
       <Section className="pb-10 md:pb-14" labelledBy="trust-heading">
@@ -119,6 +159,7 @@ export default async function HomePage({
           <Parallax className="intro-band__frame" y={24} speed={0.85}>
             <Image
               {...siteImages.courses}
+              alt={siteImages.courses.alt}
               data-parallax-target
               className="intro-band__photo"
               sizes="(max-width: 960px) 100vw, 58vw"

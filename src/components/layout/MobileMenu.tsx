@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
+import { Icon } from "@/components/ui/Icon";
 import { getCampusPages } from "@/content/campus";
 import { localizeCourses, localizeServices } from "@/i18n/content";
 import { siteConfig } from "@/config/site";
@@ -18,18 +19,24 @@ const navLabel = {
   "/services": "services",
   "/campus": "campus",
   "/courses": "courses",
+  "/verify": "verify",
   "/blog": "insights",
   "/contact": "contact",
 } as const;
 
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
   const t = useTranslations("ui");
+  const verify = useTranslations("verify");
   const locale = useLocale();
+  const pathname = usePathname();
   const services = localizeServices(locale);
   const courses = localizeCourses(locale);
   const campus = getCampusPages(locale);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  const primaryItems = siteConfig.nav.filter((item) => item.href !== "/verify");
+  const verifyActive = pathname === "/verify" || pathname.startsWith("/verify/");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -81,8 +88,26 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           {t("close")}
         </button>
       </div>
-      <nav className="mt-10 flex flex-col" aria-label={t("primary")}>
-        {siteConfig.nav.map((item) =>
+
+      <Link
+        href="/verify"
+        className={`mobile-verify-card ${verifyActive ? "is-active" : ""}`}
+        aria-current={verifyActive ? "page" : undefined}
+        onClick={onClose}
+        prefetch={true}
+      >
+        <span className="mobile-verify-card__icon">
+          <Icon name="shield" className="size-4" />
+        </span>
+        <span className="mobile-verify-card__copy">
+          <strong>{t("verifyStudent")}</strong>
+          <span>{verify("eyebrow")}</span>
+        </span>
+        <Icon name="arrow-right" className="mobile-verify-card__arrow size-4" />
+      </Link>
+
+      <nav className="mt-6 flex flex-col" aria-label={t("primary")}>
+        {primaryItems.map((item) =>
           item.href === "/services" ||
           item.href === "/courses" ||
           item.href === "/campus" ? (

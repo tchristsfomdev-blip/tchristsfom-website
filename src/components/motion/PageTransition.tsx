@@ -59,9 +59,9 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
       tl.to(overlay, {
         scaleY: 0,
-        duration: 0.55,
-        delay: 0.12,
-        ease: "power4.inOut",
+        duration: 0.28,
+        delay: 0,
+        ease: "power3.out",
         transformOrigin: "bottom",
       });
     },

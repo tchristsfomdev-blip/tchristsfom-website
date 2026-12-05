@@ -7,6 +7,7 @@ const routes = [
   "/services",
   "/campus",
   "/courses",
+  "/verify",
   "/blog",
   "/contact",
   "/privacy-policy",
@@ -39,6 +40,12 @@ test.describe("shell", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator("#main")).toBeFocused();
 
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Verify a student record" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Check record" }).click();
+    await expect(page).toHaveURL(/\/verify$/);
+    await page.goto("/");
     await page
       .getByRole("link", { name: "Courses", exact: true })
       .filter({ visible: true })
@@ -52,6 +59,37 @@ test.describe("shell", () => {
       }),
     ).toBeVisible();
     await expect(page.locator("#hr-payroll-management")).toBeVisible();
+  });
+
+  test("student verification is reachable from header, main section, and footer", async ({
+    page,
+    viewport,
+  }) => {
+    await page.goto("/");
+    if ((viewport?.width ?? 1280) < 1200) {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await page
+        .getByRole("dialog", { name: "Menu" })
+        .getByRole("link", { name: /Verify student/i })
+        .click();
+    } else {
+      await page.locator(".header-verify").click();
+    }
+    await expect(page).toHaveURL(/\/verify$/);
+
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Verify a student record" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Check record" }).click();
+    await expect(page).toHaveURL(/\/verify$/);
+
+    await page.goto("/");
+    await page
+      .locator(".footer-verify")
+      .getByRole("link", { name: "Verify a student" })
+      .click();
+    await expect(page).toHaveURL(/\/verify$/);
   });
 
   test("contact is reachable from the home page", async ({ page, viewport }) => {
@@ -112,6 +150,73 @@ test.describe("shell", () => {
     await expect(page.locator(".custom-cursor")).toHaveCount(0);
     await expect(page.locator("body")).not.toHaveClass(/has-custom-cursor/);
   });
+});
+
+test("student verification asks for consent and shows only a result", async ({
+  page,
+}) => {
+  await page.goto("/verify");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Verify a student record" }),
+  ).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+
+  await page.getByRole("button", { name: "Check record" }).click();
+  await expect(page.locator(".contact-form__error")).toHaveText(
+    "Complete every field before submitting.",
+  );
+
+  await page.getByLabel("Your full name").fill("Amina Rahman");
+  await page.getByLabel("Organisation").fill("Harbour College");
+  await page.getByLabel("Work email").fill("amina@harbour.example");
+  await page.getByLabel("Student full name").fill("Lina George");
+  await page.getByLabel("Student ID").fill("TF-10428");
+  await page.getByLabel("Date of birth").fill("2004-03-12");
+  await page.getByRole("checkbox", { name: /privacy policy/i }).check();
+  await page.getByRole("button", { name: "Check record" }).click();
+
+  const result = page.getByRole("status");
+  await expect(result).toContainText("Unable to process");
+  await expect(result).not.toContainText("Lina George");
+  await expect(result).not.toContainText("2004");
+
+  const showResult = async (status: "verified" | "not_verified") => {
+    await page.getByRole("button", { name: "Check another record" }).click();
+    await page.unroute("**/api/verify");
+    await page.route("**/api/verify", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          reference: "SV-2026-000123",
+          status,
+          checkedAt: "2026-11-30T12:00:00.000Z",
+          address: "Must stay hidden",
+          dateOfBirth: "2004-03-12",
+        }),
+      }),
+    );
+    await page.getByLabel("Student full name").fill("Lina George");
+    await page.getByLabel("Student ID").fill("TF-10428");
+    await page.getByLabel("Date of birth").fill("2004-03-12");
+    await page.getByRole("button", { name: "Check record" }).click();
+  };
+
+  await showResult("verified");
+  await expect(result).toContainText("Verified");
+  await expect(result).toContainText("Lina George");
+  await expect(result).toContainText("TF-10428");
+  await expect(result).toContainText("SV-2026-000123");
+  await expect(result).not.toContainText("2004-03-12");
+  await expect(result).not.toContainText("Must stay hidden");
+
+  await showResult("not_verified");
+  await expect(result).toContainText("Not verified");
+  await expect(result).not.toContainText("Lina George");
+  await expect(result).not.toContainText("Must stay hidden");
 });
 
 test.describe("mobile menu", () => {

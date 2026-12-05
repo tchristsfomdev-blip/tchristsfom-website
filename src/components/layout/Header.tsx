@@ -20,6 +20,7 @@ const navLabel = {
   "/services": "services",
   "/campus": "campus",
   "/courses": "courses",
+  "/verify": "verify",
   "/blog": "insights",
   "/contact": "contact",
 } as const;
@@ -36,6 +37,9 @@ export function Header() {
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
   const open = menuPath === pathname;
+
+  const primaryNavItems = siteConfig.nav.filter((item) => item.href !== "/verify");
+  const verifyActive = pathname === "/verify" || pathname.startsWith("/verify/");
 
   useLenis((lenis) => {
     const y = lenis.scroll;
@@ -67,10 +71,10 @@ export function Header() {
 
   return (
     <header className={headerClass}>
-      <Container className="flex min-h-[3.75rem] items-center justify-between gap-4">
+      <Container className="site-header__inner">
         <Logo />
         <nav className="primary-nav" aria-label={t("primary")}>
-          {siteConfig.nav.map((item) =>
+          {primaryNavItems.map((item) =>
             item.href === "/services" ? (
               <NavDropdown
                 key={item.href}
@@ -99,7 +103,7 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="nav-link text-sm"
+                className="nav-link"
                 aria-current={pathname === item.href ? "page" : undefined}
               >
                 {t(navLabel[item.href as keyof typeof navLabel] ?? "home")}
@@ -107,10 +111,19 @@ export function Header() {
             ),
           )}
         </nav>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="header-actions">
+          <Link
+            href="/verify"
+            className="header-verify"
+            aria-current={verifyActive ? "page" : undefined}
+            prefetch={true}
+          >
+            <Icon name="shield" className="header-verify__icon size-3.5" />
+            <span>{t("verifyStudent")}</span>
+          </Link>
           <LocaleSwitcher />
           <Magnetic className="header-cta">
-            <Link href={siteConfig.cta.href} className="cta">
+            <Link href={siteConfig.cta.href} className="cta header-cta__link">
               {t("enquire")}
               <Icon name="arrow-right" className="size-3.5" />
             </Link>
@@ -134,6 +147,7 @@ export function Header() {
             href={item.href}
             className="nav-link"
             aria-current={pathname === item.href ? "page" : undefined}
+            prefetch={item.href === "/verify" ? true : undefined}
           >
             {t(navLabel[item.href as keyof typeof navLabel] ?? "home")}
           </Link>

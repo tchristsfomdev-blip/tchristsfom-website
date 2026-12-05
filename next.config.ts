@@ -4,9 +4,10 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentUpgrade: "security",
+    // Avoid compiling the whole lucide barrel on every admin page.
+    optimizePackageImports: ["lucide-react"],
   },
   async redirects() {
     return [

@@ -112,6 +112,7 @@ export const siteConfig = {
     { label: "Services", href: "/services" },
     { label: "Campus", href: "/campus" },
     { label: "Courses", href: "/courses" },
+    { label: "Verify", href: "/verify" },
     { label: "Insights", href: "/blog" },
     { label: "Contact", href: "/contact" },
   ],
@@ -286,6 +287,11 @@ export const siteConfig = {
       title: "Insights",
       description:
         "Practical articles on remote teams, payroll compliance, ethical HR culture, and consultancy themes from TchristsFoM.",
+    },
+    verify: {
+      title: "Verify a student record",
+      description:
+        "Authorised individuals and organisations can check a student against institutional records. Only the verification result is shown.",
     },
     contact: {
       title: "Contact",

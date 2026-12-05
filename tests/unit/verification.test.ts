@@ -1,0 +1,100 @@
+import { describe, expect, it, vi } from "vitest";
+import { handleVerification } from "@/lib/verification";
+
+const validBody = {
+  requester: {
+    name: "Amina Rahman",
+    organisation: "Harbour College",
+    email: "amina@harbour.example",
+    purpose: "employment",
+  },
+  student: {
+    fullName: "Lina George",
+    studentId: "TF-10428",
+    dateOfBirth: "2004-03-12",
+  },
+  consent: true,
+};
+
+function post(body: unknown) {
+  return new Request("http://localhost/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+describe("verification proxy", () => {
+  it("returns 400 for missing fields and does not call upstream", async () => {
+    const fetchImpl = vi.fn();
+    const response = await handleVerification(
+      post({ requester: { name: "Amina" }, student: {}, consent: true }),
+      { apiUrl: "https://verify.example/v1/verifications", apiKey: "secret" },
+      fetchImpl,
+    );
+
+    expect(response.status).toBe(400);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    await expect(response.json()).resolves.toEqual({
+      error: "All verification fields are required.",
+    });
+  });
+
+  it("returns 400 for an invalid email and does not call upstream", async () => {
+    const fetchImpl = vi.fn();
+    const response = await handleVerification(
+      post({
+        ...validBody,
+        requester: { ...validBody.requester, email: "not-an-email" },
+      }),
+      { apiUrl: "https://verify.example/v1/verifications", apiKey: "secret" },
+      fetchImpl,
+    );
+
+    expect(response.status).toBe(400);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    await expect(response.json()).resolves.toEqual({
+      error: "Please enter a valid email address.",
+    });
+  });
+
+  it("returns unable to process when the service is not configured", async () => {
+    const fetchImpl = vi.fn();
+    const response = await handleVerification(post(validBody), {}, fetchImpl);
+
+    expect(response.status).toBe(503);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    await expect(response.json()).resolves.toMatchObject({
+      status: "unable_to_process",
+      reference: "",
+    });
+  });
+
+  it("returns only the result fields from a verified upstream response", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      Response.json({
+        reference: "SV-2026-000123",
+        status: "verified",
+        checkedAt: "2026-11-30T12:00:00.000Z",
+        dateOfBirth: "2004-03-12",
+        address: "Should not leave the service",
+      }),
+    );
+
+    const response = await handleVerification(
+      post(validBody),
+      { apiUrl: "https://verify.example/v1/verifications", apiKey: "secret" },
+      fetchImpl,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      reference: "SV-2026-000123",
+      status: "verified",
+      checkedAt: "2026-11-30T12:00:00.000Z",
+    });
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    const [, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    expect(init.headers).toMatchObject({ Authorization: "Bearer secret" });
+  });
+});

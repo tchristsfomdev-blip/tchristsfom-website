@@ -11,6 +11,7 @@ export async function Footer() {
   const year = await getCopyrightYear();
   const locale = await getLocale();
   const t = await getTranslations("ui");
+  const verify = await getTranslations("verify");
   const { site, services, courses } = getLocalizedContent(locale);
   const campus = getCampusPages(locale);
   const places = site.contact.addresses.flatMap((office) => {
@@ -19,6 +20,7 @@ export async function Footer() {
   });
   const pages = [
     { href: "/about", label: t("about") },
+    { href: "/verify", label: t("verify") },
     { href: "/blog", label: t("insights") },
     { href: "/contact", label: t("contact") },
   ] as const;
@@ -54,13 +56,36 @@ export async function Footer() {
           </div>
         </div>
 
+        <div className="footer-verify" aria-labelledby="footer-verify-title">
+          <div className="footer-verify__lead">
+            <span className="footer-verify__icon" aria-hidden="true">
+              <Icon name="shield" className="size-4" />
+            </span>
+            <div>
+              <p id="footer-verify-title" className="footer-verify__title">
+                {verify("eyebrow")}
+              </p>
+              <p className="footer-verify__body">{t("footerVerifyBody")}</p>
+            </div>
+          </div>
+          <Link href="/verify" className="footer-verify__btn" prefetch={true}>
+            {t("footerVerifyCta")}
+            <Icon name="arrow-right" className="size-4" />
+          </Link>
+        </div>
+
         <nav className="footer-menu" aria-label={t("primary")}>
           <div className="footer-menu__explore">
             <p className="footer-menu__label">{t("explore")}</p>
             <ul>
               {pages.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href}>{item.label}</Link>
+                  <Link
+                    href={item.href}
+                    prefetch={item.href === "/verify" ? true : undefined}
+                  >
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>

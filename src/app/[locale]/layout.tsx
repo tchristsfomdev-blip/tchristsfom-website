@@ -9,10 +9,6 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
-import { SkipLink } from "@/components/layout/SkipLink";
-import { Providers } from "@/components/motion/Providers";
 import { localizeSite } from "@/i18n/content";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -75,7 +71,7 @@ function htmlLang(locale: string) {
   return "ml";
 }
 
-export default async function RootLayout({ children, params }: LayoutProps) {
+export default async function LocaleLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -95,16 +91,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         <Script id="js-flag" strategy="beforeInteractive">
           {`document.documentElement.classList.replace("no-js","js")`}
         </Script>
-        <NextIntlClientProvider messages={messages}>
-          <Providers>
-            <SkipLink />
-            <Header />
-            <main id="main" tabIndex={-1} className="flex-1 outline-none">
-              {children}
-            </main>
-            <Footer />
-          </Providers>
-        </NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

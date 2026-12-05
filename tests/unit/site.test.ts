@@ -32,7 +32,14 @@ describe("site config", () => {
   it("keeps about, services, courses and contact in primary navigation", () => {
     const hrefs = siteConfig.nav.map((item) => item.href);
     expect(hrefs).toEqual(
-      expect.arrayContaining(["/about", "/services", "/campus", "/courses", "/contact"]),
+      expect.arrayContaining([
+        "/about",
+        "/services",
+        "/campus",
+        "/courses",
+        "/verify",
+        "/contact",
+      ]),
     );
     expect(siteConfig.cta.href).toBe("/contact");
   });
@@ -44,6 +51,7 @@ describe("site config", () => {
       siteConfig.pages.services.description,
       siteConfig.pages.campus.description,
       siteConfig.pages.courses.description,
+      siteConfig.pages.verify.description,
       siteConfig.pages.contact.description,
       siteConfig.pages.privacy.description,
       siteConfig.pages.terms.description,
