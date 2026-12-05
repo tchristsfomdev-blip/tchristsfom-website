@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { formatCertificateDate } from "../lib/format";
 
 export type CertificateFields = {
@@ -71,7 +71,7 @@ export function CertificatePreview({ fields }: { fields: CertificateFields }) {
       <div
         className="admin-cert__stage"
         ref={stageRef}
-        style={{ ["--cert-scale" as const]: String(scale) }}
+        style={{ "--cert-scale": String(scale) } as CSSProperties}
       >
         <div className="admin-cert__page">
           <div className="admin-cert__border">
