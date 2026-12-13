@@ -202,10 +202,10 @@ Success:
 
 Server-only variables on the website host: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `ADMIN_NOTIFY_EMAIL`. Without `SMTP_HOST`, development logs emails to the console; production fails the contact form with a message pointing to the contact email.
 
-| Surface             | Behaviour                                                                                                                                                                                                                                       |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/contact` | Emails the enquiry to `info@` (cc `johnsond@`), Reply-To the sender. Honeypot field and 5 enquiries / 10 min per IP.                                                                                                                            |
-| `POST /api/verify`  | If the verification API cannot be reached (network error, 5xx, bad response, missing config), emails `ADMIN_NOTIFY_EMAIL` with the requester and student details. `not_verified` / `unable_to_process` results are escalated by the API itself. |
+| Surface             | Behaviour                                                                                                                                                                                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/contact` | Emails the enquiry to `info@` (cc `johnsond@`), Reply-To the sender. Honeypot field and 5 enquiries / 10 min per IP.                                                                                                                                                                      |
+| `POST /api/verify`  | If the verification API cannot be reached (network error, 5xx, bad response, missing config), emails `ADMIN_NOTIFY_EMAIL` (default johnsond@ and info@tchrists.com) with the requester and student details. `not_verified` / `unable_to_process` results are escalated by the API itself. |
 
 ## Not integrated
 

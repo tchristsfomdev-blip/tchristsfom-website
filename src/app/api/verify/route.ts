@@ -43,7 +43,7 @@ function escalate(failure: VerificationFailure, ip: string) {
   after(async () => {
     try {
       await sendMail({
-        to: adminNotifyRecipients(siteConfig.contact.email),
+        to: adminNotifyRecipients(siteConfig.contact.emails.join(",")),
         subject: `[Verification unable to process] ${student.fullName} (network issue)`,
         text,
         html,
