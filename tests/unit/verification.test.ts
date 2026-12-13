@@ -97,4 +97,48 @@ describe("verification proxy", () => {
     const [, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
     expect(init.headers).toMatchObject({ Authorization: "Bearer secret" });
   });
+
+  it("escalates when the API cannot be reached", async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
+    const onFailure = vi.fn();
+    const response = await handleVerification(
+      post(validBody),
+      { apiUrl: "https://verify.example/v1/verifications", apiKey: "secret" },
+      fetchImpl,
+      onFailure,
+    );
+
+    expect(response.status).toBe(502);
+    expect(onFailure).toHaveBeenCalledOnce();
+    expect(onFailure.mock.calls[0]![0]).toMatchObject({
+      request: { requester: { email: "amina@harbour.example" } },
+      reason: expect.stringContaining("network error"),
+    });
+  });
+
+  it("escalates on an upstream 5xx but not on a normal result", async () => {
+    const onFailure = vi.fn();
+    const env = { apiUrl: "https://verify.example/v1/verifications", apiKey: "secret" };
+    await handleVerification(
+      post(validBody),
+      env,
+      vi.fn().mockResolvedValue(Response.json({ error: "boom" }, { status: 500 })),
+      onFailure,
+    );
+    expect(onFailure).toHaveBeenCalledOnce();
+
+    onFailure.mockClear();
+    await handleVerification(
+      post(validBody),
+      env,
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ reference: "SV-1", status: "not_verified", checkedAt: "x" }),
+        ),
+      onFailure,
+    );
+    // not_verified is escalated by the API itself, not by the website.
+    expect(onFailure).not.toHaveBeenCalled();
+  });
 });

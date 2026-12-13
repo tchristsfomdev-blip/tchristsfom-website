@@ -1,17 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Field, ToastHost } from "@/admin/components/ui";
 import { useAdmin } from "@/admin/store/AdminProvider";
 
+// Demo logins exist only in seeded dev databases; never pre-fill or show them in production.
+const isDev = process.env.NODE_ENV !== "production";
+
 export default function AdminLoginPage() {
   const router = useRouter();
   const { login, loginFailures, session, ready, theme } = useAdmin();
-  const [email, setEmail] = useState("admin@tchrists.com");
-  const [password, setPassword] = useState("Admin123!");
+  const [email, setEmail] = useState(isDev ? "admin@tchrists.com" : "");
+  const [password, setPassword] = useState(isDev ? "Admin123!" : "");
   const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -117,13 +120,12 @@ export default function AdminLoginPage() {
                 />
                 Remember me
               </label>
-              <button
-                type="button"
+              <Link
+                href="/admin/forgot-password"
                 className="admin-btn admin-btn--ghost admin-btn--sm"
-                disabled
               >
                 Forgot password
-              </button>
+              </Link>
             </div>
             {error ? (
               <p className="admin-field__error" role="alert">
@@ -143,9 +145,11 @@ export default function AdminLoginPage() {
             >
               {loading ? "Signing in…" : "Sign in"}
             </button>
-            <p className="admin-field__hint">
-              Demo: admin@tchrists.com / Admin123! or staff@tchrists.com / Staff123!
-            </p>
+            {isDev ? (
+              <p className="admin-field__hint">
+                Demo: admin@tchrists.com / Admin123! or staff@tchrists.com / Staff123!
+              </p>
+            ) : null}
           </div>
         </form>
       </div>

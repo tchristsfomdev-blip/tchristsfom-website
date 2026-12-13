@@ -206,6 +206,28 @@ export async function apiRequest<T>(
   return payload as T;
 }
 
+/**
+ * Saves a blob as a file in every browser: the link must be in the document
+ * (Firefox) and the object URL must outlive the click (Safari), and iOS Safari
+ * without download support falls back to opening the file in a new tab.
+ */
+export function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  if (typeof anchor.download === "undefined") {
+    window.open(url, "_blank", "noopener");
+  } else {
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.rel = "noopener";
+    anchor.style.display = "none";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  }
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 export async function apiDownload(path: string, filename: string) {
   const base = apiBase();
   if (!base) throw new ApiError(500, "API base URL is not configured.");
@@ -226,10 +248,5 @@ export async function apiDownload(path: string, filename: string) {
     throw new ApiError(response.status, "Download failed");
   }
   const blob = await response.blob();
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  saveBlob(blob, filename);
 }

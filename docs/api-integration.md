@@ -15,7 +15,7 @@ Production website host (Vercel):
 
 Admin requests send `Authorization: Bearer <accessToken>` and `Accept: application/json`. JSON bodies use `Content-Type: application/json`. A `401` retries once after `POST /v1/auth/refresh`. Errors are `{ error: string, details?: unknown }`.
 
-The contact form is not wired to an external API. Marketing pages (courses, campus, blog) are static content.
+The contact form emails enquiries over SMTP (see Email below). Marketing pages (courses, campus, blog) are static content.
 
 ## Auth
 
@@ -26,6 +26,8 @@ The contact form is not wired to an external API. Marketing pages (courses, camp
 | POST   | `/v1/auth/logout`          | `{ refreshToken? }`                | `{ ok: true }`                        |
 | POST   | `/v1/auth/change-password` | `{ currentPassword, newPassword }` | `{ ok: true }`                        |
 | POST   | `/v1/auth/accept-invite`   | `{ token, password }`              | Same shape as login                   |
+| POST   | `/v1/auth/forgot-password` | `{ email }`                        | `{ ok: true }` (always)               |
+| POST   | `/v1/auth/reset-password`  | `{ token, password }`              | `{ ok: true }`                        |
 
 `user` is `{ id, name, email, role }` where `role` is `admin` or `staff`. Login and accept-invite do not send a bearer token.
 
@@ -112,13 +114,14 @@ Programme fields: `id`, `title`, `defaultDuration`, `active`.
 
 ## Admin — CPD register and certificates
 
-| Method | Path                                  | Notes                                                         |
-| ------ | ------------------------------------- | ------------------------------------------------------------- |
-| GET    | `/v1/admin/register`                  | Paginated register rows.                                      |
-| GET    | `/v1/admin/register/export.xlsx`      | Excel file download.                                          |
-| GET    | `/v1/admin/certificates/preview-data` | Query: `studentId`, `recordId`.                               |
-| POST   | `/v1/admin/certificates/issue`        | `{ recordId }`                                                |
-| POST   | `/v1/admin/certificates/bulk-issue`   | `{ recordIds }` → `{ issued, failed: [{ recordId, error }] }` |
+| Method | Path                                   | Notes                                                                            |
+| ------ | -------------------------------------- | -------------------------------------------------------------------------------- |
+| GET    | `/v1/admin/register`                   | Paginated register rows.                                                         |
+| GET    | `/v1/admin/register/export.xlsx`       | Excel file download.                                                             |
+| GET    | `/v1/admin/certificates/preview-data`  | Query: `studentId`, `recordId`.                                                  |
+| GET    | `/v1/admin/certificates/:recordId/pdf` | Official certificate PDF (server-rendered; DRAFT/REVOKED stamp when not issued). |
+| POST   | `/v1/admin/certificates/issue`         | `{ recordId }`                                                                   |
+| POST   | `/v1/admin/certificates/bulk-issue`    | `{ recordIds }` → `{ issued, failed: [{ recordId, error }] }`                    |
 
 Register row fields: `cpdRef`, `rNr`, `srNo`, `certification`, `name`, `duration`, `startDate`, `completionDate`, `certificateNo`, `remarks`, `status`. Optional `id`, `studentId`, `certificationId`.
 
@@ -195,9 +198,17 @@ Success:
 
 `status` is `verified`, `not_verified`, or `unable_to_process`.
 
+## Email
+
+Server-only variables on the website host: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `ADMIN_NOTIFY_EMAIL`. Without `SMTP_HOST`, development logs emails to the console; production fails the contact form with a message pointing to the contact email.
+
+| Surface             | Behaviour                                                                                                                                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/contact` | Emails the enquiry to `info@` (cc `johnsond@`), Reply-To the sender. Honeypot field and 5 enquiries / 10 min per IP.                                                                                                                            |
+| `POST /api/verify`  | If the verification API cannot be reached (network error, 5xx, bad response, missing config), emails `ADMIN_NOTIFY_EMAIL` with the requester and student details. `not_verified` / `unable_to_process` results are escalated by the API itself. |
+
 ## Not integrated
 
-| Surface                      | Current behaviour                                                                                               |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `POST /api/contact`          | Validates the enquiry and logs it in development. Needs an email or CRM API if enquiries should leave the site. |
-| Courses, campus, blog, about | Static content in `src/content`. No API.                                                                        |
+| Surface                      | Current behaviour                        |
+| ---------------------------- | ---------------------------------------- |
+| Courses, campus, blog, about | Static content in `src/content`. No API. |

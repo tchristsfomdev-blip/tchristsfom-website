@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { siteConfig } from "@/config/site";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Icon } from "@/components/ui/Icon";
@@ -23,6 +24,8 @@ type Receipt = {
   checkedAt: string;
   studentName: string;
   studentId: string;
+  /** Requester email when the server took the request (and escalated it if needed). */
+  escalatedTo: string | null;
 };
 
 const emptyForm: FormState = {
@@ -191,6 +194,7 @@ export function VerificationForm() {
           typeof data?.checkedAt === "string" ? data.checkedAt : new Date().toISOString(),
         studentName,
         studentId,
+        escalatedTo: form.email.trim(),
       });
       setForm((prev) => ({
         ...prev,
@@ -205,6 +209,7 @@ export function VerificationForm() {
         checkedAt: new Date().toISOString(),
         studentName,
         studentId,
+        escalatedTo: null,
       });
     } finally {
       setSubmitting(false);
@@ -255,6 +260,13 @@ export function VerificationForm() {
           {title}
         </h2>
         <p className="verify-result__body">{body}</p>
+        {receipt.status !== "verified" ? (
+          <p className="verify-result__body">
+            {receipt.escalatedTo
+              ? t("escalatedBody", { email: receipt.escalatedTo })
+              : t("offlineBody", { contact: siteConfig.contact.email })}
+          </p>
+        ) : null}
 
         {receipt.status === "verified" || receipt.reference || checked ? (
           <div className="verify-receipt-box">

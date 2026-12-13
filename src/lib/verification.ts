@@ -161,10 +161,17 @@ function readUpstreamError(value: unknown): { error: string; details?: unknown }
   };
 }
 
+/** Why the website could not get a result from the verification API. */
+export type VerificationFailure = {
+  request: VerificationRequest;
+  reason: string;
+};
+
 export async function handleVerification(
   request: Request,
   env: { apiUrl?: string; apiKey?: string },
   fetchImpl: typeof fetch = fetch,
+  onFailure?: (failure: VerificationFailure) => void,
 ): Promise<Response> {
   let body: unknown;
 
@@ -179,9 +186,20 @@ export async function handleVerification(
     return Response.json({ error: parsed.error }, { status: 400 });
   }
 
+  const escalate = (reason: string) => {
+    try {
+      onFailure?.({ request: parsed.value, reason });
+    } catch {
+      // Escalation must never change the response.
+    }
+  };
+
   const apiUrl = env.apiUrl?.trim() ?? "";
   const apiKey = env.apiKey?.trim() ?? "";
   if (!apiUrl || !apiKey) {
+    escalate(
+      "The website is not configured to reach the verification API (missing URL or key).",
+    );
     return Response.json(unableResult(), { status: 503 });
   }
 
@@ -225,16 +243,23 @@ export async function handleVerification(
 
     if (!upstream.ok) {
       // Never leak raw upstream 5xx payloads to the browser.
+      escalate(`The verification API answered with HTTP ${upstream.status}.`);
       return Response.json(unableResult(), { status: 502 });
     }
 
     const result = readResult(upstreamBody);
     if (!result) {
+      escalate("The verification API sent a response the website could not read.");
       return Response.json(unableResult(), { status: 502 });
     }
 
+    // not_verified / unable_to_process results are escalated by the API itself.
     return Response.json(result);
-  } catch {
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    escalate(
+      `The website could not reach the verification API (network error: ${detail}).`,
+    );
     return Response.json(unableResult(), { status: 502 });
   }
 }

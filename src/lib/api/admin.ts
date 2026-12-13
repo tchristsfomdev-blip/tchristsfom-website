@@ -222,6 +222,30 @@ export const adminApi = {
     });
   },
 
+  downloadCertificatePdf(recordId: string, certificateNo?: string) {
+    const name = (certificateNo || recordId).replace(/[^A-Za-z0-9._-]+/g, "-");
+    return apiDownload(
+      `/v1/admin/certificates/${encodeURIComponent(recordId)}/pdf`,
+      `certificate-${name}.pdf`,
+    );
+  },
+
+  forgotPassword(email: string) {
+    return apiRequest<{ ok: true }>("/v1/auth/forgot-password", {
+      method: "POST",
+      auth: false,
+      body: { email },
+    });
+  },
+
+  resetPassword(token: string, password: string) {
+    return apiRequest<{ ok: true }>("/v1/auth/reset-password", {
+      method: "POST",
+      auth: false,
+      body: { token, password },
+    });
+  },
+
   acceptInvite(token: string, password: string) {
     return apiRequest<AuthResponse>("/v1/auth/accept-invite", {
       method: "POST",
@@ -510,6 +534,7 @@ export const adminApi = {
     return apiRequest<{
       user: Record<string, unknown>;
       inviteToken: string;
+      inviteEmailSent?: boolean;
     }>("/v1/admin/users/invite", {
       method: "POST",
       body: { name, email, role },

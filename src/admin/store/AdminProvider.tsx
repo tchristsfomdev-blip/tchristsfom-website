@@ -129,7 +129,7 @@ type AdminStore = {
     name: string,
     email: string,
     role: AdminUser["role"],
-  ) => Promise<string | null>;
+  ) => Promise<{ token: string; emailSent: boolean } | null>;
   setUserStatus: (id: string, status: AdminUser["status"]) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 };
@@ -714,8 +714,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       try {
         const result = await adminApi.inviteUser(name, email, role);
         setUsers((prev) => [mapInvite(result.user), ...prev]);
-        toast("success", "Invite created — copy the token now");
-        return result.inviteToken;
+        const emailSent = result.inviteEmailSent === true;
+        toast(
+          "success",
+          emailSent ? `Invite emailed to ${email}` : "Invite created — copy the link now",
+        );
+        return { token: result.inviteToken, emailSent };
       } catch (error) {
         handleApiError(error, "Could not invite user.");
         throw error;

@@ -28,6 +28,7 @@ export default function SettingsPage() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<Role>("staff");
   const [inviteToken, setInviteToken] = useState<string | null>(null);
+  const [inviteEmailSent, setInviteEmailSent] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
@@ -284,8 +285,13 @@ export default function SettingsPage() {
                     if (!inviteName.trim() || !inviteEmail.trim()) return;
                     setBusy(true);
                     try {
-                      const token = await inviteUser(inviteName, inviteEmail, inviteRole);
-                      setInviteToken(token);
+                      const result = await inviteUser(
+                        inviteName,
+                        inviteEmail,
+                        inviteRole,
+                      );
+                      setInviteToken(result?.token ?? null);
+                      setInviteEmailSent(result?.emailSent ?? false);
                       setInviteName("");
                       setInviteEmail("");
                     } finally {
@@ -303,7 +309,9 @@ export default function SettingsPage() {
         {inviteToken ? (
           <div style={{ display: "grid", gap: "0.85rem" }}>
             <p>
-              This invite token is shown once. Share the accept-invite link with the user.
+              {inviteEmailSent
+                ? "The invite link has been emailed to the user. You can also copy it below; it is shown only once."
+                : "The invite email could not be sent, so share this link with the user yourself. It is shown only once."}
             </p>
             <code style={{ wordBreak: "break-all" }}>
               {`${window.location.origin}/admin/accept-invite?token=${encodeURIComponent(inviteToken)}`}

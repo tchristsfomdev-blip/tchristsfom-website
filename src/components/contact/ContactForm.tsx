@@ -82,6 +82,9 @@ export function ContactForm({ initialInterest = "", options }: ContactFormProps)
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          website:
+            (event.currentTarget.elements.namedItem("website") as HTMLInputElement | null)
+              ?.value ?? "",
           name: form.name.trim(),
           email: form.email.trim(),
           phone: form.phone.trim(),
@@ -137,6 +140,21 @@ export function ContactForm({ initialInterest = "", options }: ContactFormProps)
 
   return (
     <form className="contact-form" onSubmit={onSubmit} noValidate>
+      {/* Honeypot: hidden from people and screen readers; bots tend to fill it. */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: "-10000px",
+          width: 1,
+          height: 1,
+          opacity: 0,
+        }}
+      />
       <div className="contact-form__intro">
         <h2 id="contact-form-heading" className="text-2xl tracking-tight">
           {t("heading")}

@@ -6,6 +6,8 @@ import { Breadcrumbs } from "@/admin/components/AdminShell";
 import { CertificatePreview } from "@/admin/components/CertificatePreview";
 import { Field, Modal } from "@/admin/components/ui";
 import { useAdmin } from "@/admin/store/AdminProvider";
+import { adminApi } from "@/lib/api/admin";
+import { ApiError } from "@/lib/api/client";
 
 export default function CertificateGeneratorPage() {
   const search = useSearchParams();
@@ -17,7 +19,9 @@ export default function CertificateGeneratorPage() {
     issueCertificate,
     bulkIssueCertificates,
     previewCertificate,
+    toast,
   } = useAdmin();
+  const [downloading, setDownloading] = useState(false);
   const initialStudent = search.get("student") ?? students[0]?.id ?? "";
   const initialRecord = search.get("record") ?? "";
   const [studentId, setStudentId] = useState(initialStudent);
@@ -128,8 +132,8 @@ export default function CertificateGeneratorPage() {
         <div>
           <h1 className="admin-page-title">Certificate generator</h1>
           <p className="admin-page-lead">
-            Official A4 portrait CPD format. Preview uses live preview-data; print from
-            the browser (backend PDF is stubbed).
+            Official A4 portrait CPD format. Download PDF builds the certificate on the
+            server from the saved record, so it looks the same in every browser.
           </p>
         </div>
         <button
@@ -236,6 +240,34 @@ export default function CertificateGeneratorPage() {
             <button
               type="button"
               className="admin-btn admin-btn--secondary"
+              disabled={downloading || !record}
+              onClick={() => {
+                if (!record) return;
+                void (async () => {
+                  setDownloading(true);
+                  try {
+                    await adminApi.downloadCertificatePdf(
+                      record.id,
+                      record.certificateNo,
+                    );
+                  } catch (error) {
+                    toast(
+                      "error",
+                      error instanceof ApiError && error.status === 404
+                        ? "This certificate record no longer exists."
+                        : "Could not download the PDF. Try again.",
+                    );
+                  } finally {
+                    setDownloading(false);
+                  }
+                })();
+              }}
+            >
+              {downloading ? "Preparing PDF…" : "Download PDF"}
+            </button>
+            <button
+              type="button"
+              className="admin-btn admin-btn--ghost"
               onClick={() => {
                 // Wait a tick so images are painted before the print dialog opens.
                 window.requestAnimationFrame(() => {
@@ -243,12 +275,13 @@ export default function CertificateGeneratorPage() {
                 });
               }}
             >
-              Download PDF / Print
+              Print
             </button>
           </div>
           <p className="admin-field__hint">
-            Print dialog: set Margins to <strong>None</strong> and Scale to{" "}
-            <strong>100%</strong> (or Default) so the PDF matches the preview.
+            The PDF uses the saved record and signatory settings, not unsaved edits in
+            this form. Records that are not issued are stamped DRAFT; revoked ones are
+            stamped REVOKED.
           </p>
         </form>
 

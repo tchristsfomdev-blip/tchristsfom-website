@@ -189,6 +189,9 @@ export const en = {
     notVerifiedBody: "These details do not match institutional records.",
     unable: "Unable to process",
     unableBody: "Try again later or contact the institution.",
+    escalatedBody: "Our team has been notified and will follow up by email at {email}.",
+    offlineBody:
+      "We could not reach our server, so this check was not sent. Check your connection and try again, or email {contact} with the details.",
     reference: "Reference",
     checked: "Checked",
     matchedName: "Name",
