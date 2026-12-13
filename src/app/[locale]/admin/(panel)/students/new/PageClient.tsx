@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Breadcrumbs } from "@/admin/components/AdminShell";
 import { Field } from "@/admin/components/ui";
 import { useAdmin } from "@/admin/store/AdminProvider";
-import type { RenewalFlag } from "@/admin/types";
+import { RNR_LABEL, RNR_OPTIONS, type RenewalFlag } from "@/admin/types";
 
 export default function NewStudentPage() {
   const router = useRouter();
@@ -198,14 +198,17 @@ export default function NewStudentPage() {
           </Field>
         </div>
         <div className="admin-grid-2">
-          <Field label="R / NR *" htmlFor="rnr">
+          <Field label="R / NR (CPD-UK regulation) *" htmlFor="rnr">
             <select
               id="rnr"
               value={rNr}
               onChange={(event) => setRNr(event.target.value as RenewalFlag)}
             >
-              <option value="NR">NR — Non-renewal</option>
-              <option value="R">R — Renewal</option>
+              {RNR_OPTIONS.map((flag) => (
+                <option key={flag} value={flag}>
+                  {flag} — {RNR_LABEL[flag]}
+                </option>
+              ))}
             </select>
           </Field>
           <Field label="Remarks" htmlFor="remarks">

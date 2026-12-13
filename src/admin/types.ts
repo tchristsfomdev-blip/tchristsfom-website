@@ -6,6 +6,15 @@ export type RecordStatus = "active" | "pending" | "issued" | "revoked" | "draft"
 
 export type RenewalFlag = "R" | "NR";
 
+/** What the R / NR flag means: whether the programme is regulated by CPD-UK. */
+export const RNR_LABEL: Record<RenewalFlag, string> = {
+  R: "Regulated by CPD-UK",
+  NR: "Non-regulated by CPD-UK",
+};
+
+/** Dropdown order: regulated first. */
+export const RNR_OPTIONS: RenewalFlag[] = ["R", "NR"];
+
 export type AdminUser = {
   id: string;
   name: string;

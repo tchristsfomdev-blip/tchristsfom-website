@@ -6,6 +6,7 @@ import { Badge, EmptyState } from "@/admin/components/ui";
 import { formatCertificateDate } from "@/admin/lib/format";
 import { useAdmin } from "@/admin/store/AdminProvider";
 import type { RegisterRow } from "@/lib/api/types";
+import { RNR_LABEL, type RenewalFlag } from "@/admin/types";
 
 const PAGE_SIZE = 20;
 
@@ -151,7 +152,9 @@ export default function CertificateRegisterPage() {
             <thead>
               <tr>
                 <th>CPD REF</th>
-                <th>R / NR</th>
+                <th title="R = Regulated by CPD-UK, NR = Non-regulated by CPD-UK">
+                  R / NR
+                </th>
                 <th>Srno</th>
                 <th>Certification</th>
                 <th>Name</th>
@@ -175,7 +178,9 @@ export default function CertificateRegisterPage() {
                   >
                     {row.cpdRef}
                   </td>
-                  <td>{row.rNr}</td>
+                  <td title={RNR_LABEL[row.rNr as RenewalFlag] ?? undefined}>
+                    {row.rNr}
+                  </td>
                   <td>{row.srNo}</td>
                   <td>{row.certification}</td>
                   <td>{row.name}</td>

@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/admin/components/AdminShell";
 import { Badge, Drawer, EmptyState, Field, Modal, Tabs } from "@/admin/components/ui";
 import { formatCertificateDate, initials } from "@/admin/lib/format";
 import { useAdmin } from "@/admin/store/AdminProvider";
-import type { RenewalFlag } from "@/admin/types";
+import { RNR_LABEL, RNR_OPTIONS, type RenewalFlag } from "@/admin/types";
 
 export default function StudentDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -178,7 +178,10 @@ export default function StudentDetailPage() {
             <div>
               <h2 className="admin-section-title">Register</h2>
               <p>Sr No: {primary?.srNo ?? "—"}</p>
-              <p>R / NR: {primary?.rNr ?? "—"}</p>
+              <p>
+                R / NR:{" "}
+                {primary?.rNr ? `${primary.rNr} — ${RNR_LABEL[primary.rNr]}` : "—"}
+              </p>
               <p style={{ wordBreak: "break-word" }}>
                 Certificate No.: {primary?.certificateNo ?? "—"}
               </p>
@@ -472,7 +475,7 @@ export default function StudentDetailPage() {
               />
             </Field>
           </div>
-          <Field label="R / NR">
+          <Field label="R / NR (CPD-UK regulation)">
             <select
               value={certForm.rNr}
               onChange={(event) =>
@@ -482,8 +485,11 @@ export default function StudentDetailPage() {
                 }))
               }
             >
-              <option value="NR">NR</option>
-              <option value="R">R</option>
+              {RNR_OPTIONS.map((flag) => (
+                <option key={flag} value={flag}>
+                  {flag} — {RNR_LABEL[flag]}
+                </option>
+              ))}
             </select>
           </Field>
           <Field label="Remarks">
