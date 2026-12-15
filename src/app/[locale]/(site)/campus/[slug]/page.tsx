@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { HeroMotion } from "@/components/motion/HeroMotion";
+import { pageMetadata } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -24,10 +25,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Campus" };
   }
 
-  return {
+  return pageMetadata({
+    locale,
+    path: `/campus/${slug}`,
     title: page.metaTitle,
     description: page.description.slice(0, 160),
-  };
+  });
 }
 
 export default async function CampusDetailPage({ params }: PageProps) {

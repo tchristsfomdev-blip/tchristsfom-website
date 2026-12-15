@@ -133,6 +133,8 @@ export const siteConfig = {
       "Help organizations perform better, develop capable professionals and create sustainable growth.",
   },
   home: {
+    /** <title> for the home page (keep 50–60 characters). */
+    seoTitle: "Business Consulting & CPD-Approved Training | TchristsFoM",
     eyebrow:
       "Empowering Businesses Through Strategic Consulting and Professional Development",
     h1: "Transform Your Business With Expert Consultancy",

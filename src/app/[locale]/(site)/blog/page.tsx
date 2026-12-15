@@ -3,11 +3,11 @@ import { Link } from "@/i18n/navigation";
 import { formatPostDate } from "@/content/posts";
 import { getLocalizedContent } from "@/i18n/content";
 import { isLocale } from "@/i18n/routing";
-import { shellMetadata } from "@/components/layout/ShellPage";
 import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -16,7 +16,12 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const { site } = getLocalizedContent(locale);
-  return shellMetadata(site.pages.blog.title, site.pages.blog.description);
+  return pageMetadata({
+    locale,
+    path: "/blog",
+    title: site.pages.blog.title,
+    description: site.pages.blog.description,
+  });
 }
 
 export default async function BlogPage({

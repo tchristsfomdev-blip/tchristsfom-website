@@ -9,6 +9,8 @@ import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd, jsonLdGraph, pageMetadata, articleJsonLd } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -26,10 +28,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: t("articleNotFound") };
   }
 
-  return {
+  return pageMetadata({
+    locale,
+    path: `/blog/${slug}`,
     title: post.title,
     description: post.excerpt,
-  };
+    type: "article",
+    publishedTime: post.date,
+  });
 }
 
 export default async function BlogArticlePage({ params }: PageProps) {
@@ -49,6 +55,16 @@ export default async function BlogArticlePage({ params }: PageProps) {
 
   return (
     <>
+      <JsonLd
+        data={jsonLdGraph(
+          articleJsonLd(locale, post),
+          breadcrumbJsonLd(locale, [
+            { name: t("home"), path: "/" },
+            { name: site.pages.blog.title, path: "/blog" },
+            { name: post.title, path: `/blog/${post.slug}` },
+          ]),
+        )}
+      />
       <Section className="border-line border-b py-12 md:py-16" labelledBy="article-h1">
         <nav aria-label={t("breadcrumb")} className="text-ink-500 text-sm">
           <ol className="flex flex-wrap items-center gap-2">

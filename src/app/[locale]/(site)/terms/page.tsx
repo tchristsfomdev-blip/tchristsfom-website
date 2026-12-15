@@ -1,5 +1,6 @@
 import { getLocalizedContent } from "@/i18n/content";
-import { ShellPage, shellMetadata } from "@/components/layout/ShellPage";
+import { ShellPage } from "@/components/layout/ShellPage";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -8,7 +9,12 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const { site } = getLocalizedContent(locale);
-  return shellMetadata(site.pages.terms.title, site.pages.terms.description);
+  return pageMetadata({
+    locale,
+    path: "/terms",
+    title: site.pages.terms.title,
+    description: site.pages.terms.description,
+  });
 }
 
 export default async function TermsPage({

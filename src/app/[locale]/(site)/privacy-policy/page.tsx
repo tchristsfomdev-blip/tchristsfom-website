@@ -1,5 +1,6 @@
 import { getLocalizedContent } from "@/i18n/content";
-import { ShellPage, shellMetadata } from "@/components/layout/ShellPage";
+import { ShellPage } from "@/components/layout/ShellPage";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -8,7 +9,12 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const { site } = getLocalizedContent(locale);
-  return shellMetadata(site.pages.privacy.title, site.pages.privacy.description);
+  return pageMetadata({
+    locale,
+    path: "/privacy-policy",
+    title: site.pages.privacy.title,
+    description: site.pages.privacy.description,
+  });
 }
 
 export default async function PrivacyPolicyPage({

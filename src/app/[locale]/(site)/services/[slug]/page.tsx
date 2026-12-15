@@ -14,6 +14,8 @@ import { Magnetic } from "@/components/motion/Magnetic";
 import { HeroMotion } from "@/components/motion/HeroMotion";
 import { Parallax } from "@/components/motion/Parallax";
 import { DrawIcon } from "@/components/motion/DrawIcon";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd, jsonLdGraph, pageMetadata, serviceJsonLd } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -31,10 +33,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: t("serviceNotFound") };
   }
 
-  return {
+  return pageMetadata({
+    locale,
+    path: `/services/${slug}`,
     title: service.title,
     description: service.shortDescription.slice(0, 160),
-  };
+  });
 }
 
 export default async function ServiceDetailPage({ params }: PageProps) {
@@ -52,6 +56,20 @@ export default async function ServiceDetailPage({ params }: PageProps) {
 
   return (
     <>
+      <JsonLd
+        data={jsonLdGraph(
+          serviceJsonLd(locale, {
+            slug: service.slug,
+            title: service.title,
+            description: service.shortDescription,
+          }),
+          breadcrumbJsonLd(locale, [
+            { name: t("home"), path: "/" },
+            { name: site.pages.services.title, path: "/services" },
+            { name: service.title, path: `/services/${service.slug}` },
+          ]),
+        )}
+      />
       <Section className="border-line border-b py-12 md:py-16" labelledBy="service-h1">
         <HeroMotion className="grid items-end gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>

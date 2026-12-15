@@ -11,6 +11,8 @@ import { MediaFrame } from "@/components/ui/MediaFrame";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd, jsonLdGraph, pageMetadata, courseJsonLd } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -28,10 +30,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: t("courseNotFound") };
   }
 
-  return {
+  return pageMetadata({
+    locale,
+    path: `/courses/${slug}`,
     title: course.title,
     description: course.shortDescription.slice(0, 160),
-  };
+  });
 }
 
 export default async function CourseDetailPage({ params }: PageProps) {
@@ -47,6 +51,16 @@ export default async function CourseDetailPage({ params }: PageProps) {
 
   return (
     <>
+      <JsonLd
+        data={jsonLdGraph(
+          courseJsonLd(locale, course),
+          breadcrumbJsonLd(locale, [
+            { name: t("home"), path: "/" },
+            { name: t("courses"), path: "/courses" },
+            { name: course.title, path: `/courses/${course.slug}` },
+          ]),
+        )}
+      />
       <Section
         className="border-line border-b py-12 md:py-16"
         labelledBy="course-h1"

@@ -6,6 +6,8 @@ type SectionProps = {
   containerClassName?: string;
   id?: string;
   labelledBy?: string;
+  /** Accessible name when the section has no visible heading. */
+  ariaLabel?: string;
 };
 
 export function Section({
@@ -14,9 +16,15 @@ export function Section({
   containerClassName = "",
   id,
   labelledBy,
+  ariaLabel,
 }: SectionProps) {
   return (
-    <section id={id} aria-labelledby={labelledBy} className={className}>
+    <section
+      id={id}
+      aria-labelledby={labelledBy}
+      aria-label={labelledBy ? undefined : ariaLabel}
+      className={className}
+    >
       <Container className={containerClassName}>{children}</Container>
     </section>
   );

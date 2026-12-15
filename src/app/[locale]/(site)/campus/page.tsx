@@ -2,12 +2,12 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getCampusPages } from "@/content/campus";
 import { getLocalizedContent } from "@/i18n/content";
-import { shellMetadata } from "@/components/layout/ShellPage";
 import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { HeroMotion } from "@/components/motion/HeroMotion";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -16,7 +16,12 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const { site } = getLocalizedContent(locale);
-  return shellMetadata(site.pages.campus.title, site.pages.campus.description);
+  return pageMetadata({
+    locale,
+    path: "/campus",
+    title: site.pages.campus.title,
+    description: site.pages.campus.description,
+  });
 }
 
 export default async function CampusPage({

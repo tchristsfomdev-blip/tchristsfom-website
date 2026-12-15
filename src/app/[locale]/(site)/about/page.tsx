@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getLocalizedContent } from "@/i18n/content";
 import { siteImages } from "@/config/media";
-import { shellMetadata } from "@/components/layout/ShellPage";
 import { Section } from "@/components/ui/Section";
 import { MediaFrame } from "@/components/ui/MediaFrame";
 import { Icon } from "@/components/ui/Icon";
@@ -12,6 +11,7 @@ import { HeroMotion } from "@/components/motion/HeroMotion";
 import { Parallax } from "@/components/motion/Parallax";
 import { CountUp } from "@/components/motion/CountUp";
 import { ScrambleReveal } from "@/components/motion/ScrambleReveal";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -20,7 +20,12 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const { site } = getLocalizedContent(locale);
-  return shellMetadata(site.pages.about.title, site.pages.about.description);
+  return pageMetadata({
+    locale,
+    path: "/about",
+    title: site.pages.about.title,
+    description: site.pages.about.description,
+  });
 }
 
 export default async function AboutPage({

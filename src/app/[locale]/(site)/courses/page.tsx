@@ -4,7 +4,6 @@ import { Link } from "@/i18n/navigation";
 import { courseCertifications } from "@/content/certifications";
 import { getLocalizedContent } from "@/i18n/content";
 import { siteImages } from "@/config/media";
-import { shellMetadata } from "@/components/layout/ShellPage";
 import { RabgaAssociation } from "@/components/courses/RabgaAssociation";
 import { Section } from "@/components/ui/Section";
 import { MediaFrame } from "@/components/ui/MediaFrame";
@@ -12,6 +11,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { HeroMotion } from "@/components/motion/HeroMotion";
 import { Parallax } from "@/components/motion/Parallax";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -20,7 +20,12 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const { site } = getLocalizedContent(locale);
-  return shellMetadata(site.pages.courses.title, site.pages.courses.description);
+  return pageMetadata({
+    locale,
+    path: "/courses",
+    title: site.pages.courses.title,
+    description: site.pages.courses.description,
+  });
 }
 
 export default async function CoursesPage({

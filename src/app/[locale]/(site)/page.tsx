@@ -14,6 +14,30 @@ import { Parallax } from "@/components/motion/Parallax";
 import { DrawIcon } from "@/components/motion/DrawIcon";
 import { CountUp } from "@/components/motion/CountUp";
 import { TextReveal } from "@/components/motion/TextReveal";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  faqJsonLd,
+  jsonLdGraph,
+  organizationJsonLd,
+  pageMetadata,
+  websiteJsonLd,
+} from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const { site } = getLocalizedContent(locale);
+  return pageMetadata({
+    locale,
+    path: "/",
+    title: site.home.seoTitle,
+    description: site.description,
+    absoluteTitle: true,
+  });
+}
 
 export default async function HomePage({
   params,
@@ -28,6 +52,13 @@ export default async function HomePage({
 
   return (
     <>
+      <JsonLd
+        data={jsonLdGraph(
+          organizationJsonLd(),
+          websiteJsonLd(locale),
+          faqJsonLd(home.faqs),
+        )}
+      />
       <Section className="hero-section" labelledBy="home-heading">
         <HeroMotion className="hero">
           <div className="hero__copy">
@@ -111,10 +142,7 @@ export default async function HomePage({
         </Reveal>
       </Section>
 
-      <Section className="pb-10 md:pb-14" labelledBy="trust-heading">
-        <h2 id="trust-heading" className="sr-only">
-          {t("trustHeading")}
-        </h2>
+      <Section className="pb-10 md:pb-14" ariaLabel={t("trustHeading")}>
         <Reveal mode="fromTo" stagger={0.1}>
           <div className="apple-group">
             <ul className="grid sm:grid-cols-2 lg:grid-cols-4">
@@ -138,11 +166,8 @@ export default async function HomePage({
         </Reveal>
       </Section>
 
-      <Section className="py-16 md:py-24" labelledBy="stats-heading">
+      <Section className="py-16 md:py-24" ariaLabel={t("impactFigures")}>
         <Reveal>
-          <h2 id="stats-heading" className="sr-only">
-            {t("impactFigures")}
-          </h2>
           <dl className="stat-board">
             {site.stats.map((stat) => (
               <div key={stat.label} className="stat-card" data-reveal>

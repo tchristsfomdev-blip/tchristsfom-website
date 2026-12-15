@@ -3,11 +3,11 @@ import { cacheLife } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { localizeSite } from "@/i18n/content";
-import { shellMetadata } from "@/components/layout/ShellPage";
 import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { HeroMotion } from "@/components/motion/HeroMotion";
 import { VerificationForm } from "@/components/verify/VerificationForm";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -16,7 +16,12 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const site = localizeSite(locale);
-  return shellMetadata(site.pages.verify.title, site.pages.verify.description);
+  return pageMetadata({
+    locale,
+    path: "/verify",
+    title: site.pages.verify.title,
+    description: site.pages.verify.description,
+  });
 }
 
 export default function VerifyPage({ params }: { params: Promise<{ locale: string }> }) {

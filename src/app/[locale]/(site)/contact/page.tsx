@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { getLocalizedContent } from "@/i18n/content";
 import { siteImages } from "@/config/media";
-import { shellMetadata } from "@/components/layout/ShellPage";
 import { Section } from "@/components/ui/Section";
 import { MediaFrame } from "@/components/ui/MediaFrame";
 import { Icon, socialIcons } from "@/components/ui/Icon";
@@ -11,6 +10,7 @@ import { HeroMotion } from "@/components/motion/HeroMotion";
 import { Parallax } from "@/components/motion/Parallax";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { ContactFormLoader } from "@/components/contact/ContactFormLoader";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -19,7 +19,12 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const { site } = getLocalizedContent(locale);
-  return shellMetadata(site.pages.contact.title, site.pages.contact.description);
+  return pageMetadata({
+    locale,
+    path: "/contact",
+    title: site.pages.contact.title,
+    description: site.pages.contact.description,
+  });
 }
 
 export default async function ContactPage({
