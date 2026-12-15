@@ -930,10 +930,23 @@ html[data-admin-theme="dark"] .admin-step.is-done span {
   font-weight: 700;
 }
 
+/* Certificate number in a thin lined box, as on the approved certificate (and the PDF). */
 .admin-cert__meta--certno {
-  margin-top: 1.5mm;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 77mm;
+  max-width: calc(100% - 40mm);
+  height: 7.5mm;
+  margin: 2.5mm auto 0;
+  padding: 0 3mm;
+  border: 0.4pt solid #8a909a;
   font-size: 11pt;
-  overflow-wrap: anywhere;
+  line-height: calc(7.5mm - 0.8pt);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .admin-cert__signs {
@@ -1011,12 +1024,12 @@ html[data-admin-theme="dark"] .admin-step.is-done span {
   line-height: 1.2;
 }
 
-.admin-cert__cpd-line {
-  display: block;
-  margin: 0;
-  padding: 0;
-  font-size: 6pt;
-  line-height: 1.25;
+/* Last line under each signature (registration number): bold, like the PDF. */
+.admin-cert__sign > .admin-cert__sign-text--key {
+  margin-top: 0.4mm;
+  color: var(--cert-navy);
+  font-weight: 700;
+  font-size: 7.5pt;
 }
 
 .admin-cert__footer {

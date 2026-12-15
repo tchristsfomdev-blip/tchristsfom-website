@@ -18,23 +18,48 @@ export type CertificateFields = {
 /** CSS reference pixel width of 210mm (A4) at 96dpi. */
 const A4_WIDTH_PX = (210 * 96) / 25.4;
 
+/**
+ * Lines under each signature, as on the approved certificate (Sample Final.pdf).
+ * Same values as SIGNATURE_LINES in the API's certificates/pdf.ts. The last line
+ * of each column is bold. Org settings override the first two columns when set.
+ */
+const SIGNATURE_LINES = {
+  authorised: [
+    "TchristsFoM International Consultants Pvt Ltd.",
+    "Model Wellness & Leadership Academy",
+    "RABGA: IND/82525/JD-aplcert",
+  ],
+  academic: [
+    "RA British Global Academy- TchristsFoM",
+    "International Consultants Consortium",
+    "UKLRS:155425",
+  ],
+  accreditation: ["RABGA: ind/82525/jd-aplcert", "UKLRS:155425", "UKRLP:10081887"],
+};
+
 function splitOrgLines(value: string, fallback: string[]) {
   const text = value.trim();
   if (!text) return fallback;
   const parts = text
-    .split(/\n|(?<=Ltd\.)\s+|(?<=Academy)\s*[-–—]\s*/i)
+    .split(/\n/)
     .map((part) => part.trim())
     .filter(Boolean);
-  const lines = parts.length ? parts : fallback;
-  // Keep "Pvt Ltd." on one line so the block stays exactly two lines.
-  return lines.map((line) => line.replace(/\s+Pvt\s+Ltd\./gi, "\u00a0Pvt\u00a0Ltd."));
+  return (parts.length ? parts : fallback).slice(0, 4);
 }
 
-function splitCpdLines(value: string) {
-  return value
-    .split(/\s*\/\s*|\n/)
-    .map((part) => part.trim())
-    .filter(Boolean);
+function SignLines({ lines }: { lines: string[] }) {
+  return lines.map((line, i) => (
+    <span
+      key={`${i}-${line}`}
+      className={
+        i === lines.length - 1
+          ? "admin-cert__sign-text admin-cert__sign-text--key"
+          : "admin-cert__sign-text"
+      }
+    >
+      {line}
+    </span>
+  ));
 }
 
 /**
@@ -45,11 +70,10 @@ export function CertificatePreview({ fields }: { fields: CertificateFields }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
-  const authorisedLines = splitOrgLines(fields.authorised, [
-    "TchristsFoM International Consultants Pvt Ltd.",
-    "Model Wellness & Leadership Academy",
-  ]).slice(0, 2);
-  const cpdLines = splitCpdLines(fields.cpdRef || "");
+  const authorisedLines = splitOrgLines(fields.authorised, SIGNATURE_LINES.authorised);
+  const academicLines = splitOrgLines(fields.academic, SIGNATURE_LINES.academic);
+  // Fixed, as on the approved certificate; not editable per certificate.
+  const cpdLines = SIGNATURE_LINES.accreditation;
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -139,9 +163,7 @@ export function CertificatePreview({ fields }: { fields: CertificateFields }) {
                   </div>
                   <div className="admin-cert__sign-line" aria-hidden />
                   <strong>AUTHORISED SIGNATORY</strong>
-                  {authorisedLines.map((line) => (
-                    <span key={line}>{line}</span>
-                  ))}
+                  <SignLines lines={authorisedLines} />
                 </div>
 
                 <div className="admin-cert__sign">
@@ -155,6 +177,7 @@ export function CertificatePreview({ fields }: { fields: CertificateFields }) {
                   </div>
                   <div className="admin-cert__sign-line" aria-hidden />
                   <strong>ACADEMIC / PROGRAMME HEAD</strong>
+                  <SignLines lines={academicLines} />
                 </div>
 
                 <div className="admin-cert__sign">
@@ -168,11 +191,7 @@ export function CertificatePreview({ fields }: { fields: CertificateFields }) {
                   </div>
                   <div className="admin-cert__sign-line" aria-hidden />
                   <strong>CPD / ACCREDITATION REFERENCE</strong>
-                  {cpdLines.map((line) => (
-                    <span key={line} className="admin-cert__cpd-line">
-                      {line}
-                    </span>
-                  ))}
+                  <SignLines lines={cpdLines} />
                 </div>
               </div>
 

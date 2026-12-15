@@ -203,21 +203,6 @@ export default function CertificateGeneratorPage() {
               />
             </Field>
           ))}
-          <Field
-            label="CPD reference"
-            hint="Shown under CPD / Accreditation Reference. Separate values with / or new lines (e.g. UKLRS:155425 / UKRLP:10081887)."
-          >
-            <textarea
-              rows={3}
-              value={fields.cpdRef}
-              onChange={(event) =>
-                setApplied({
-                  key: selectionKey,
-                  fields: { ...fields, cpdRef: event.target.value },
-                })
-              }
-            />
-          </Field>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button
               type="button"
