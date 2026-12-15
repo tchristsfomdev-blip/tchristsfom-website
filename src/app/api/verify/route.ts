@@ -16,19 +16,34 @@ const PURPOSE_LABEL: Record<string, string> = {
   other: "Other",
 };
 
+const STATUS_LABEL: Record<string, string> = {
+  not_verified: "Not verified",
+  unable_to_process: "Unable to process",
+};
+
 /**
- * The API could not be reached, so it could not escalate on its own: email
- * the admin from the website with the requester's details.
+ * Emails the admin about a check that needs attention, with the requester's
+ * details so the team can follow up. The website sends these (not the API),
+ * because the API's host cannot send email.
  */
 function escalate(failure: VerificationFailure, ip: string) {
   const { requester, student } = failure.request;
+  const { result } = failure;
+  const statusLabel = result
+    ? (STATUS_LABEL[result.status] ?? result.status)
+    : "Unable to process (network / service issue)";
   const { text, html } = renderDetails(
-    "Certificate verification could not be completed",
-    "Someone tried to verify a certificate on the website, but the check could not run. Reply to this email to contact the requester.",
+    result
+      ? "Certificate verification needs attention"
+      : "Certificate verification could not be completed",
+    result
+      ? `A certificate check on the website came back as "${statusLabel}". Reply to this email to contact the requester.`
+      : "Someone tried to verify a certificate on the website, but the check could not run. Reply to this email to contact the requester.",
     [
-      ["Result", "Unable to process (network / service issue)"],
+      ["Reference", result?.reference ?? ""],
+      ["Result", statusLabel],
       ["Reason", failure.reason],
-      ["Attempted at", new Date().toISOString()],
+      ["Checked at", result?.checkedAt ?? new Date().toISOString()],
       ["Requester name", requester.name],
       ["Organisation", requester.organisation],
       ["Requester email", requester.email],
@@ -39,16 +54,20 @@ function escalate(failure: VerificationFailure, ip: string) {
       ["Requester IP", ip],
     ],
   );
+  const subject = result
+    ? `[Verification ${statusLabel}] ${student.fullName}${result.reference ? ` (${result.reference})` : ""}`
+    : `[Verification unable to process] ${student.fullName} (network issue)`;
 
   after(async () => {
     try {
-      await sendMail({
+      const { sent } = await sendMail({
         to: adminNotifyRecipients(siteConfig.contact.emails.join(",")),
-        subject: `[Verification unable to process] ${student.fullName} (network issue)`,
+        subject,
         text,
         html,
         replyTo: requester.email,
       });
+      if (!sent) console.error("[verify] Escalation email not sent:", subject);
     } catch (error) {
       console.error("[verify] Failed to email escalation", error);
     }

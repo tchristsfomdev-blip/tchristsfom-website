@@ -192,6 +192,12 @@ export const en = {
     escalatedBody: "Our team has been notified and will follow up by email at {email}.",
     offlineBody:
       "We could not reach our server, so this check was not sent. Check your connection and try again, or email {contact} with the details.",
+    contactPrompt:
+      "You can also email our team directly. Your email is pre-filled with the check details.",
+    emailTeam: "Email our team",
+    openGmail: "Open in Gmail",
+    copyDetails: "Copy details",
+    copied: "Details copied",
     reference: "Reference",
     checked: "Checked",
     matchedName: "Name",

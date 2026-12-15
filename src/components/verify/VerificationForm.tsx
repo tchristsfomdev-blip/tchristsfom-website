@@ -24,6 +24,9 @@ type Receipt = {
   checkedAt: string;
   studentName: string;
   studentId: string;
+  dateOfBirth: string;
+  requesterName: string;
+  organisation: string;
   /** Requester email when the server took the request (and escalated it if needed). */
   escalatedTo: string | null;
 };
@@ -62,6 +65,47 @@ function isDateOfBirth(value: string) {
   );
 }
 
+const STATUS_TEXT: Record<VerificationStatus, string> = {
+  verified: "Verified",
+  not_verified: "Not verified",
+  unable_to_process: "Unable to process",
+};
+
+/**
+ * A ready-to-send email about a failed check, so the requester can contact
+ * the team from their own mailbox. Kept in English for the admin team.
+ */
+function teamEmail(receipt: Receipt) {
+  const to = siteConfig.contact.email;
+  const cc = siteConfig.contact.emailCc;
+  const subject = `Certificate verification: ${STATUS_TEXT[receipt.status]} - ${receipt.studentName}${
+    receipt.reference ? ` (${receipt.reference})` : ""
+  }`;
+  const body = [
+    "Hello Tchrists team,",
+    "",
+    "I checked a certificate on your website and it was not verified. Please could you help?",
+    "",
+    `Reference: ${receipt.reference || "-"}`,
+    `Result: ${STATUS_TEXT[receipt.status]}`,
+    `Checked at: ${receipt.checkedAt}`,
+    `Student name: ${receipt.studentName}`,
+    `Student ID: ${receipt.studentId}`,
+    `Date of birth: ${receipt.dateOfBirth}`,
+    "",
+    `My name: ${receipt.requesterName}`,
+    `Organisation: ${receipt.organisation}`,
+    "",
+    "Thank you",
+  ].join("\n");
+  const q = (v: string) => encodeURIComponent(v);
+  return {
+    body,
+    mailto: `mailto:${to}?cc=${q(cc)}&subject=${q(subject)}&body=${q(body)}`,
+    gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${q(to)}&cc=${q(cc)}&su=${q(subject)}&body=${q(body)}`,
+  };
+}
+
 function formatCheckedAt(value: string, locale: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
@@ -81,6 +125,7 @@ export function VerificationForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const completedCount = [
     form.name.trim().length > 0,
@@ -142,6 +187,14 @@ export function VerificationForm() {
 
     const studentName = form.studentName.trim();
     const studentId = form.studentId.trim();
+    const details = {
+      studentName,
+      studentId,
+      dateOfBirth: form.dateOfBirth,
+      requesterName: form.name.trim(),
+      organisation: form.organisation.trim(),
+    };
+    setCopied(false);
 
     try {
       const response = await fetch("/api/verify", {
@@ -192,8 +245,7 @@ export function VerificationForm() {
         reference: typeof data?.reference === "string" ? data.reference : "",
         checkedAt:
           typeof data?.checkedAt === "string" ? data.checkedAt : new Date().toISOString(),
-        studentName,
-        studentId,
+        ...details,
         escalatedTo: form.email.trim(),
       });
       setForm((prev) => ({
@@ -207,8 +259,7 @@ export function VerificationForm() {
         status: "unable_to_process",
         reference: "",
         checkedAt: new Date().toISOString(),
-        studentName,
-        studentId,
+        ...details,
         escalatedTo: null,
       });
     } finally {
@@ -301,6 +352,45 @@ export function VerificationForm() {
             ) : null}
           </div>
         ) : null}
+
+        {receipt.status !== "verified"
+          ? (() => {
+              const email = teamEmail(receipt);
+              return (
+                <div className="verify-contact">
+                  <p className="verify-result__body">{t("contactPrompt")}</p>
+                  <div className="verify-contact__actions">
+                    <a className="cta" href={email.mailto}>
+                      <span>{t("emailTeam")}</span>
+                      <Icon name="arrow-right" className="size-4" />
+                    </a>
+                    <a
+                      className="cta-secondary"
+                      href={email.gmail}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("openGmail")}
+                    </a>
+                    <button
+                      type="button"
+                      className="cta-secondary"
+                      onClick={() => {
+                        void navigator.clipboard
+                          ?.writeText(
+                            `To: ${siteConfig.contact.email}\nCc: ${siteConfig.contact.emailCc}\n\n${email.body}`,
+                          )
+                          .then(() => setCopied(true))
+                          .catch(() => setCopied(false));
+                      }}
+                    >
+                      {copied ? t("copied") : t("copyDetails")}
+                    </button>
+                  </div>
+                </div>
+              );
+            })()
+          : null}
 
         <button
           type="button"

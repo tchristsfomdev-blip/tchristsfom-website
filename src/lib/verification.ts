@@ -161,10 +161,15 @@ function readUpstreamError(value: unknown): { error: string; details?: unknown }
   };
 }
 
-/** Why the website could not get a result from the verification API. */
+/**
+ * A check that needs the team's attention: either the website could not get a
+ * result from the verification API (no `result`), or the API answered
+ * not_verified / unable_to_process (`result` set).
+ */
 export type VerificationFailure = {
   request: VerificationRequest;
   reason: string;
+  result?: VerificationResult;
 };
 
 export async function handleVerification(
@@ -186,9 +191,9 @@ export async function handleVerification(
     return Response.json({ error: parsed.error }, { status: 400 });
   }
 
-  const escalate = (reason: string) => {
+  const escalate = (reason: string, result?: VerificationResult) => {
     try {
-      onFailure?.({ request: parsed.value, reason });
+      onFailure?.({ request: parsed.value, reason, result });
     } catch {
       // Escalation must never change the response.
     }
@@ -253,7 +258,16 @@ export async function handleVerification(
       return Response.json(unableResult(), { status: 502 });
     }
 
-    // not_verified / unable_to_process results are escalated by the API itself.
+    // The website emails the team about every check that is not verified.
+    // (The API runs on a host that cannot send email.)
+    if (result.status === "not_verified") {
+      escalate(
+        "The student ID, name and date of birth entered do not match an active student record.",
+        result,
+      );
+    } else if (result.status === "unable_to_process") {
+      escalate("The verification API could not process this check.", result);
+    }
     return Response.json(result);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);

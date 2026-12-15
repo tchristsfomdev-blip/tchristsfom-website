@@ -116,29 +116,66 @@ describe("verification proxy", () => {
     });
   });
 
-  it("escalates on an upstream 5xx but not on a normal result", async () => {
+  it("escalates on an upstream 5xx", async () => {
     const onFailure = vi.fn();
-    const env = { apiUrl: "https://verify.example/v1/verifications", apiKey: "secret" };
     await handleVerification(
       post(validBody),
-      env,
+      { apiUrl: "https://verify.example/v1/verifications", apiKey: "secret" },
       vi.fn().mockResolvedValue(Response.json({ error: "boom" }, { status: 500 })),
       onFailure,
     );
     expect(onFailure).toHaveBeenCalledOnce();
+    expect(onFailure.mock.calls[0]![0].result).toBeUndefined();
+  });
 
-    onFailure.mockClear();
-    await handleVerification(
+  it("escalates not_verified and unable_to_process results, but not verified", async () => {
+    const env = { apiUrl: "https://verify.example/v1/verifications", apiKey: "secret" };
+    const run = async (status: string) => {
+      const onFailure = vi.fn();
+      const response = await handleVerification(
+        post(validBody),
+        env,
+        vi
+          .fn()
+          .mockResolvedValue(
+            Response.json({
+              reference: "SV-1",
+              status,
+              checkedAt: "2026-12-16T10:00:00Z",
+            }),
+          ),
+        onFailure,
+      );
+      expect(response.status).toBe(200);
+      return onFailure;
+    };
+
+    for (const status of ["not_verified", "unable_to_process"]) {
+      const onFailure = await run(status);
+      expect(onFailure).toHaveBeenCalledOnce();
+      expect(onFailure.mock.calls[0]![0]).toMatchObject({
+        request: { requester: { email: "amina@harbour.example" } },
+        result: { reference: "SV-1", status },
+      });
+    }
+
+    expect(await run("verified")).not.toHaveBeenCalled();
+  });
+
+  it("still answers when escalation throws", async () => {
+    const response = await handleVerification(
       post(validBody),
-      env,
+      { apiUrl: "https://verify.example/v1/verifications", apiKey: "secret" },
       vi
         .fn()
         .mockResolvedValue(
           Response.json({ reference: "SV-1", status: "not_verified", checkedAt: "x" }),
         ),
-      onFailure,
+      () => {
+        throw new Error("mail down");
+      },
     );
-    // not_verified is escalated by the API itself, not by the website.
-    expect(onFailure).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ status: "not_verified" });
   });
 });
