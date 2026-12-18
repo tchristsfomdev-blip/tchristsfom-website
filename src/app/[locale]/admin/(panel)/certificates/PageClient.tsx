@@ -46,6 +46,7 @@ export default function CertificateGeneratorPage() {
     duration: record?.duration ?? "",
     completionDate: record?.completionDate ?? "",
     certificateNo: record?.certificateNo ?? "",
+    studentId: student?.studentId ?? "",
     cpdRef: record?.cpdRef || org.defaultCpdRef,
     authorised: org.signatories.authorised,
     academic: org.signatories.academic,
@@ -73,6 +74,7 @@ export default function CertificateGeneratorPage() {
             duration: data.duration,
             completionDate: data.completionDate,
             certificateNo: data.certificateNo,
+            studentId: data.studentId ?? student.studentId ?? "",
             cpdRef: data.cpdRef,
             authorised: data.signatories.authorised || org.signatories.authorised,
             academic: data.signatories.academic || org.signatories.academic,
@@ -91,6 +93,7 @@ export default function CertificateGeneratorPage() {
             duration: record.duration,
             completionDate: record.completionDate,
             certificateNo: record.certificateNo,
+            studentId: student.studentId ?? "",
             cpdRef: record.cpdRef || org.defaultCpdRef,
             authorised: org.signatories.authorised,
             academic: org.signatories.academic,
@@ -187,6 +190,7 @@ export default function CertificateGeneratorPage() {
               ["certification", "Certification"],
               ["duration", "Duration"],
               ["completionDate", "Completion date"],
+              ["studentId", "Student ID"],
               ["certificateNo", "Certificate number"],
             ] as const
           ).map(([key, label]) => (

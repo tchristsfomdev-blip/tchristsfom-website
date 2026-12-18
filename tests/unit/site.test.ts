@@ -13,7 +13,9 @@ describe("site config", () => {
       "mailto:info@tchrists.com?cc=johnsond@tchrists.com",
     );
     expect(siteConfig.contact.whatsapp).toBe("https://wa.me/919400782260");
-    expect(siteConfig.rabga.coursesUrl).toBe("https://rabga.co.uk/our-courses/");
+    expect(siteConfig.rabga.coursesUrl).toBe(
+      "https://www.facebook.com/share/p/19eLZjLvMK/",
+    );
     expect(siteConfig.contact.emails).toContain("johnsond@tchrists.com");
     expect(siteConfig.contact.addresses[0]?.lines.join(" ")).toMatch(
       /Sharjah Media City/,

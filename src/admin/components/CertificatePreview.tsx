@@ -9,6 +9,7 @@ export type CertificateFields = {
   duration: string;
   completionDate: string;
   certificateNo: string;
+  studentId: string;
   cpdRef: string;
   authorised: string;
   academic: string;
@@ -146,6 +147,8 @@ export function CertificatePreview({ fields }: { fields: CertificateFields }) {
                 <strong>{formatCertificateDate(fields.completionDate) || "—"}</strong>
               </p>
               <p className="admin-cert__meta admin-cert__meta--certno">
+                Student ID: <strong>{fields.studentId.trim() || "—"}</strong>
+                {"     /     "}
                 Certificate No.: <strong>{fields.certificateNo.trim() || "—"}</strong>
               </p>
             </div>

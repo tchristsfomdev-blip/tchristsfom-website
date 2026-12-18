@@ -74,6 +74,7 @@ export type CertificatePreviewData = {
   duration: string;
   completionDate: string;
   certificateNo: string;
+  studentId?: string;
   cpdRef: string;
   signatories: {
     authorised: string;

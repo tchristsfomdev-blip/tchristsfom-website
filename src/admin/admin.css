@@ -944,7 +944,7 @@ html[data-admin-theme="dark"] .admin-step.is-done span {
   font-size: 11pt;
   line-height: calc(7.5mm - 0.8pt);
   text-align: center;
-  white-space: nowrap;
+  white-space: pre;
   overflow: hidden;
   text-overflow: ellipsis;
 }

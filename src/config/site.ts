@@ -19,7 +19,8 @@ export const siteConfig = {
   website: "https://tchrists.com",
   rabga: {
     name: "RABGA",
-    coursesUrl: "https://rabga.co.uk/our-courses/",
+    // Temporary: rabga.co.uk/our-courses/ returns 404. Restore it once RABGA fixes the page.
+    coursesUrl: "https://www.facebook.com/share/p/19eLZjLvMK/",
   },
   locale: "en-GB",
   foundedYear: 1993,
